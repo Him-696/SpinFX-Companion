@@ -1,0 +1,40 @@
+name: Companion problem
+description: Report a setup, control, sensor or automation issue in Home Assistant.
+title: "[Companion] "
+body:
+  - type: markdown
+    attributes:
+      value: Please remove private details, addresses, tokens and location names from text and screenshots. Reports are public.
+  - type: input
+    id: versions
+    attributes:
+      label: Home Assistant Core, SpinFX app and Companion versions
+      placeholder: 2026.12.4, 1.4.0, 1.4.0
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What needs attention?
+      options:
+        - Installation or configuration
+        - Switch, brightness, effect or preset
+        - Sensors and monitoring
+        - Automation
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: Include the controller type and the entity involved if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true

@@ -1,0 +1,15 @@
+name: Companion idea
+description: Suggest a new control, workflow or change to the guide.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do in Home Assistant?
+      description: Tell us how you use SpinFX today. Leave out private details as this is public.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How would you like it to work?

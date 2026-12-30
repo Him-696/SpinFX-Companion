@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: SpinFX app feedback
+    url: https://github.com/Him-696/SpinFX/issues
+    about: Report audio, timing, lighting effects or app issues in the engine repository.
