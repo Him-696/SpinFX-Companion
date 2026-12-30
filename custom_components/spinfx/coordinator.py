@@ -46,7 +46,9 @@ class SpinFXCoordinator(DataUpdateCoordinator[Snapshot]):
         # Remove the legacy local-only shortcut. The repository app has its own
         # Supervisor identity. Open either through Home Assistant's Apps panel.
         registry = dr.async_get(self.hass)
-        device = registry.async_get_device(identifiers=self.device["identifiers"])
+        device = registry.async_get_device_by_identifier(
+            (DOMAIN, self.entry_id), self.entry_id
+        )
         if device and device.configuration_url == "homeassistant://app/local_spinfx":
             registry.async_update_device(device.id, configuration_url=None)
 
