@@ -11,7 +11,7 @@ permissions:
 jobs:
   marketplace:
     name: Marketplace validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - uses: hacs/action@main
         with:
@@ -19,7 +19,7 @@ jobs:
 
   hassfest:
     name: Home Assistant hassfest
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,7 +28,7 @@ jobs:
 
   core:
     name: Home Assistant Core ${{ matrix.core }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     strategy:
       fail-fast: false

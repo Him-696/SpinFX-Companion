@@ -8,11 +8,25 @@ Bring your SpinFX lighting into Home Assistant. Tap a scene on your dashboard, d
 
 ## Start with the app
 
-1. [Add the SpinFX app repository](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FHim-696%2FSpinFX) on Home Assistant OS. Go to **Settings → Apps**, install **SpinFX** and start it. Enable **Start on boot** if you want it available after a restart.
+**Check the version first.** Open SpinFX and look for **1.4.0** or newer beside the logo. Version 1.3.0 lacks the local controls that Companion needs. If you already have a compatible version running, skip to the companion setup.
+
+1. [Add the SpinFX app repository](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FHim-696%2FSpinFX) on Home Assistant OS. Go to **Settings → Apps** and check the version on the SpinFX page. If it offers 1.4.0 or newer, install **SpinFX** and start it. Enable **Start on boot** if you want it available after a restart.
 2. Open SpinFX. In **Outputs**, configure a controller, give it a short descriptive name and check the strip length or matrix dimensions. Select an input under **Audio**.
 3. In **Studio**, choose a look you like and save it as a preset. Finish saving any open edits before changing the same output from Home Assistant.
 
 <!-- ha-marketplace:exclude-start -->
+
+<details>
+<summary>Apps still shows 1.3.0 and I want to test the 1.4.0 candidate</summary>
+
+The [test build](https://github.com/Him-696/SpinFX/tree/candidate-1.4.0) can stutter during playback. Read the [timing results](https://github.com/Him-696/SpinFX/blob/candidate-1.4.0/VALIDATION.md) before testing. You can wait for the regular repository to offer 1.4.0.
+
+1. Back up your current app. Stop it and switch off its **Start on boot** while testing. Both versions use port 8876.
+2. In **Settings → Apps**, open the app store and choose **Repositories** from the menu. Add `https://github.com/Him-696/SpinFX#candidate-1.4.0` including the branch suffix. Choose the copy marked **1.4.0**.
+3. This is a separate app with its own settings. Start only that copy and configure a test output. Leave automatic start off.
+4. To go back, stop the test app before starting the original one. Restore its previous startup setting. Companion will be unavailable on 1.3.0.
+
+</details>
 
 ## Install the companion
 
