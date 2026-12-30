@@ -1,0 +1,37 @@
+{
+  "title": "SpinFX Companion",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to SpinFX",
+        "description": "Start SpinFX 1.4.0 or newer on this Home Assistant host. Keep the default address unless you changed the local port.",
+        "data": {"url": "Local engine URL"}
+      },
+      "reconfigure": {
+        "title": "Reconnect to SpinFX",
+        "description": "Use the address of the app on this host. The usual address is http://127.0.0.1:8876.",
+        "data": {"url": "Local engine URL"}
+      }
+    },
+    "error": {
+      "cannot_connect": "Start the SpinFX app and check its local port. Then try again.",
+      "upgrade_required": "Update the SpinFX app to 1.4.0 or newer, then start it before connecting.",
+      "invalid_url": "Use http://127.0.0.1:8876 or the correct local port, with no credentials or path."
+    },
+    "abort": {
+      "already_configured": "This Home Assistant already has a SpinFX connection.",
+      "reconfigure_successful": "The SpinFX connection was updated."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "enabled_outputs": {"name":"Enabled outputs"},
+      "source": {"name":"Input source"}
+    },
+    "binary_sensor": {
+      "connected":{"name":"Input connection"},
+      "receiving":{"name":"Audio received"},
+      "synced":{"name":"Sendspin synchronised"}
+    }
+  }
+}

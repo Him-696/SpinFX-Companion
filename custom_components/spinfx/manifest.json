@@ -1,0 +1,14 @@
+{
+  "domain": "spinfx",
+  "name": "SpinFX Companion",
+  "categories": ["lighting.led_strips_controllers", "lighting.lighting_systems"],
+  "codeowners": ["@Him-696"],
+  "config_flow": true,
+  "connectivity": ["network"],
+  "documentation": "https://github.com/Him-696/SpinFX-Companion",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Him-696/SpinFX-Companion/issues",
+  "single_config_entry": true,
+  "version": "1.4.0"
+}
