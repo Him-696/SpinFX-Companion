@@ -17,6 +17,7 @@ from homeassistant import bootstrap, loader
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
 
@@ -156,7 +157,7 @@ async def exercise(hass, entry, fake):
         row.unique_id.removeprefix(entry.entry_id + "_"): row.entity_id for row in rows
     }
     print("Entities", sorted(by_key.values()))
-    assert len(rows) == 14, rows
+    assert len(rows) == 15, rows
 
     def value(key):
         return hass.states.get(by_key[key]).state
@@ -171,6 +172,27 @@ async def exercise(hass, entry, fake):
     async def refresh():
         await entry.runtime_data.async_refresh()
         await hass.async_block_till_done()
+
+    def recorded_version():
+        device = dr.async_get(hass).async_get_device_by_identifier(
+            ("spinfx", entry.entry_id), entry.entry_id
+        )
+        assert device is not None
+        return device.sw_version
+
+    if fake:
+        assert value("running_app_version") == recorded_version() == "1.4.0"
+        fake.block = True
+        await refresh()
+        assert value("running_app_version") == "unavailable"
+        assert recorded_version() == "1.4.0"
+        fake.block = False
+        for version in ("1.5.0-beta.1", "1.4.0", "1.5.0-beta.1"):
+            fake.data["version"] = version
+            await refresh()
+            assert value("running_app_version") == recorded_version() == version
+        assert fake.writes == []
+        print("App version, offline state, upgrade and rollback without reload passed.")
 
     assert value("output_main") == "off"
     assert value("input_source") == "Idle"
@@ -251,7 +273,8 @@ async def exercise(hass, entry, fake):
             )
         )
         await refresh()
-        assert len(er.async_entries_for_config_entry(registry, entry.entry_id)) == 23
+        assert len(er.async_entries_for_config_entry(registry, entry.entry_id)) == 24
+        assert recorded_version() == "1.5.0-beta.1"
         fake.data["outputs"].pop(0)
         await refresh()
         assert value("output_main") == "unavailable"
@@ -269,6 +292,8 @@ async def exercise(hass, entry, fake):
         )
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
+    if fake:
+        assert value("running_app_version") == recorded_version() == "1.5.0-beta.1"
     assert value("output_main") == "off"
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()

@@ -114,7 +114,8 @@ class Contract(unittest.TestCase):
         folder = root / "custom_components" / "spinfx"
         manifest = json.loads((folder / "manifest.json").read_text())
         self.assertEqual(manifest["domain"], folder.name)
-        self.assertEqual(manifest["version"], self.payload["version"])
+        self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+(?:-[\w.-]+)?$")
+        self.assertIn(f'SpinFX Companion {manifest["version"]}', (root / "README.md").read_text())
         self.assertTrue(manifest["single_config_entry"])
         self.assertEqual(
             manifest["name"], json.loads((root / "hacs.json").read_text())["name"]
@@ -149,6 +150,13 @@ class Transport(unittest.IsolatedAsyncioTestCase):
         self.engine.data["version"] = "0.9.2"
         with self.assertRaises(OldEngine):
             await self.client.identify()
+
+    async def test_engine_version_survives_upgrade_and_rollback(self):
+        for version in ("1.4.0", "1.5.0-beta.1", "1.4.0"):
+            self.engine.data["version"] = version
+            self.assertEqual(await self.client.identify(), version)
+            self.assertEqual((await self.client.snapshot()).version, version)
+        self.assertEqual(self.engine.writes, [])
 
     async def test_no_unsupported_writes(self):
         row = (await self.client.snapshot()).outputs["main"]

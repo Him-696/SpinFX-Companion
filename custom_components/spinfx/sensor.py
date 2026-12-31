@@ -10,7 +10,11 @@ PARALLEL_UPDATES = 0
 
 async def async_setup_entry(hass, entry, async_add_entities) -> None:
     async_add_entities(
-        [InputSource(entry.runtime_data), EnabledOutputsSensor(entry.runtime_data)]
+        [
+            InputSource(entry.runtime_data),
+            EnabledOutputsSensor(entry.runtime_data),
+            RunningAppVersion(entry.runtime_data),
+        ]
     )
     register_outputs(
         entry,
@@ -22,6 +26,21 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
             Latency(c, k),
         ],
     )
+
+
+class RunningAppVersion(SpinFXEntity, SensorEntity):
+    """Version reported by the local lighting engine, independent of Companion."""
+
+    _attr_translation_key = "running_app_version"
+    _attr_icon = "mdi:information-outline"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator):
+        super().__init__(coordinator, "running_app_version")
+
+    @property
+    def native_value(self):
+        return self.coordinator.data.version
 
 
 class EnabledOutputsSensor(SpinFXEntity, SensorEntity):

@@ -38,7 +38,7 @@ class SpinFXCoordinator(DataUpdateCoordinator[Snapshot]):
 
     async def _async_setup(self) -> None:
         try:
-            self.device["sw_version"] = await self.client.identify()
+            await self.client.identify()
         except OldEngine as err:
             raise ConfigEntryError(str(err)) from err
         except SpinFXError as err:
@@ -54,9 +54,21 @@ class SpinFXCoordinator(DataUpdateCoordinator[Snapshot]):
 
     async def _async_update_data(self) -> Snapshot:
         try:
-            return await self.client.snapshot()
+            snapshot = await self.client.snapshot()
         except SpinFXError as err:
             raise UpdateFailed(str(err)) from err
+        # The app can restart on a new build without reloading this integration.
+        # Keep the last confirmed device version during an outage. New entities
+        # also need the current version when another output is discovered.
+        if self.device.get("sw_version") != snapshot.version:
+            registry = dr.async_get(self.hass)
+            device = registry.async_get_device_by_identifier(
+                (DOMAIN, self.entry_id), self.entry_id
+            )
+            if device and device.sw_version != snapshot.version:
+                registry.async_update_device(device.id, sw_version=snapshot.version)
+            self.device["sw_version"] = snapshot.version
+        return snapshot
 
     async def async_change(self, ident: str, key: str, value: object) -> None:
         """Write a single setting and fetch the effective state, including preset side effects."""

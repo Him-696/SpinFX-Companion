@@ -4,29 +4,28 @@
 
 Bring your SpinFX lighting into Home Assistant. Tap a scene on your dashboard, dim the bedroom strip without touching the lounge, or get a notification if the connection to a WLED controller stays slow.
 
-**SpinFX Companion 1.4.0** is a community integration for **Home Assistant 2026.11.0 or later**. It needs the [SpinFX app](https://github.com/Him-696/SpinFX) version 1.4.0 or later on the same Home Assistant host. The app listens to audio, renders effects and sends light frames. The companion adds Home Assistant entities for dashboards, scenes, scripts and automations. Both projects have their own updates.
+**SpinFX Companion 1.5.0** is a community integration for **Home Assistant 2026.11.0 or later**. It needs the [SpinFX app](https://github.com/Him-696/SpinFX) version 1.4.0 or later on the same Home Assistant host. The app listens to audio, renders effects and sends light frames. The companion adds Home Assistant entities for dashboards, scenes, scripts and automations. Both projects have their own updates.
 
-## Start with the app
+## Already using SpinFX?
 
-**Check the version first.** Open SpinFX and look for **1.4.0** or newer beside the logo. Version 1.3.0 lacks the local controls that Companion needs. If you already have a compatible version running, skip to the companion setup.
+**SpinFX app 1.3.0 and 1.4.0** can update to [1.5.0-beta.1](https://github.com/Him-696/SpinFX/releases/tag/v1.5.0-beta.1) through their existing Home Assistant app repository. This is a beta. App 1.3.0 needs an upgrade before it can connect to Companion. App 1.4.0 still works with Companion 1.5.0.
+
+1. Save your drafts. Back up Home Assistant including **SpinFX and its data**. Keep that backup for rollback.
+2. Open [Settings → System → Updates](https://my.home-assistant.io/redirect/updates/) and select **SpinFX** for the lighting app. Use **Check for updates** if needed. Keep the same installation and branch, including `candidate-1.4.0` if you used it. Adding a second repository creates a separate app with its own data. A local ZIP installation needs a [manual upgrade](https://github.com/Him-696/SpinFX#switching-installations).
+3. Choose **SpinFX Companion** separately for the Marketplace integration and follow any restart prompt. Updating Companion leaves the app version unchanged. If you added Companion by link, keep GitHub connected in Marketplace for update checks.
+4. With Companion 1.5.0, open **Settings → Devices & services → SpinFX Companion → SpinFX**. Check **Running app version** under Diagnostics. Compare it with the version beside the logo inside SpinFX.
+
+For an optional message under **Notifications**, [import the SpinFX update blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FHim-696%2FSpinFX%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fspinfx_updates.yaml). Create an automation, select the app update entity, Companion update entity or both, then run the actions once to check pending updates. The automation never installs anything.
+
+## First installation
+
+If you already have the app running, continue with Companion setup.
 
 1. [Add the SpinFX app repository](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FHim-696%2FSpinFX) on Home Assistant OS. Go to **Settings → Apps** and check the version on the SpinFX page. If it offers 1.4.0 or newer, install **SpinFX** and start it. Enable **Start on boot** if you want it available after a restart.
 2. Open SpinFX. In **Outputs**, configure a controller, give it a short descriptive name and check the strip length or matrix dimensions. Select an input under **Audio**.
 3. In **Studio**, choose a look you like and save it as a preset. Finish saving any open edits before changing the same output from Home Assistant.
 
 <!-- ha-marketplace:exclude-start -->
-
-<details>
-<summary>Apps still shows 1.3.0 and I want to test the 1.4.0 candidate</summary>
-
-The [test build](https://github.com/Him-696/SpinFX/tree/candidate-1.4.0) can stutter during playback. Read the [timing results](https://github.com/Him-696/SpinFX/blob/candidate-1.4.0/VALIDATION.md) before testing. You can wait for the regular repository to offer 1.4.0.
-
-1. Back up your current app. Stop it and switch off its **Start on boot** while testing. Both versions use port 8876.
-2. In **Settings → Apps**, open the app store and choose **Repositories** from the menu. Add `https://github.com/Him-696/SpinFX#candidate-1.4.0` including the branch suffix. Choose the copy marked **1.4.0**.
-3. This is a separate app with its own settings. Start only that copy and configure a test output. Leave automatic start off.
-4. To go back, stop the test app before starting the original one. Restore its previous startup setting. Companion will be unavailable on 1.3.0.
-
-</details>
 
 ## Install the companion
 
@@ -71,6 +70,7 @@ A **Sender state** of `Stopped` means the output is disabled. `Waiting for audio
 
 | Whole system | How to read it |
 | --- | --- |
+| **Running app version** | The version reported by the local SpinFX lighting engine. It follows upgrades and rollbacks on the next successful refresh. During an outage the sensor becomes unavailable and the device keeps the last confirmed version. Marketplace shows the separate Companion version. |
 | **Input source** | Current route, one of Idle, Sendspin, ToothSpin, Bluetooth, Microphone, Local PCM or Browser tab. Change the input in SpinFX. |
 | **Input connection** | Sendspin or ToothSpin can stay connected between tracks. For other live inputs this follows audio activity. |
 | **Audio received** | The active input is supplying audio. Use this for playback automations. It does not measure loudness. |
@@ -159,7 +159,7 @@ python -m unittest discover -s tests -v
 python tests/ha_runtime.py
 ```
 
-The runtime test starts Home Assistant Core with a temporary configuration and a disposable HTTP fixture. It simulates the host's network adapter list and disables multicast discovery for the test. It exercises setup, upgrades, duplicate prevention, entity state changes, five control actions, native mode, output discovery, app downtime, reload and unload. No lighting hardware is required. The workflow repeats the suite on 2026.11.0 and 2026.12.4 and runs Marketplace validation and Hassfest.
+The runtime test starts Home Assistant Core with a temporary configuration and a disposable HTTP fixture. It simulates the host's network adapter list and disables multicast discovery for the test. It exercises setup, app upgrades and rollbacks, device version refresh, duplicate prevention, entity state changes, five control actions, native mode, output discovery, app downtime, reload and unload. No lighting hardware is required. The workflow repeats the suite on 2026.11.0 and 2026.12.4 and runs Marketplace validation and Hassfest.
 
 Distributed under the [GNU General Public License v3](LICENSE.txt).
 
