@@ -4,16 +4,22 @@
 
 Bring your SpinFX lighting into Home Assistant. Tap a scene on your dashboard, dim the bedroom strip without touching the lounge, or get a notification if the connection to a WLED controller stays slow.
 
-**SpinFX Companion 1.5.0** is a community integration for **Home Assistant 2026.11.0 or later**. It needs the [SpinFX app](https://github.com/Him-696/SpinFX) version 1.4.0 or later on the same Home Assistant host. The app listens to audio, renders effects and sends light frames. The companion adds Home Assistant entities for dashboards, scenes, scripts and automations. Both projects have their own updates.
+**SpinFX Companion 1.5.1** is a community integration for **Home Assistant 2026.11.0 or later**. It needs the [SpinFX app](https://github.com/Him-696/SpinFX) version 1.4.0 or later on the same Home Assistant host. The app listens to audio, renders effects and sends light frames. The companion adds Home Assistant entities for dashboards, scenes, scripts and automations. Both projects have their own updates.
+
+## What changed in 1.5.1?
+
+The setup guide now separates Marketplace updates from lighting app updates. New tests cover preset recall with SpinFX app 1.5.0-beta.2. Existing entities, actions and connection settings stay the same.
 
 ## Already using SpinFX?
 
-**SpinFX app 1.3.0 and 1.4.0** can update to [1.5.0-beta.1](https://github.com/Him-696/SpinFX/releases/tag/v1.5.0-beta.1) through their existing Home Assistant app repository. This is a beta. App 1.3.0 needs an upgrade before it can connect to Companion. App 1.4.0 still works with Companion 1.5.0.
+For the new **Sound mix** and **Creator** controls, update the **SpinFX app** to [1.5.0-beta.2](https://github.com/Him-696/SpinFX/releases/tag/v1.5.0-beta.2). This community beta adds five music signals alongside the four original bands. Use the Companion **Preset** selector to recall those mixes from a dashboard.
+
+If you installed app 1.3.0, 1.4.0 or 1.5.0-beta.1 from the Home Assistant app repository, keep your existing branch. App 1.3.0 needs an upgrade before it can connect to Companion. Companion 1.5.1 continues to support app 1.4.0. You can stay on that version if you prefer to skip the lighting beta.
 
 1. Save your drafts. Back up Home Assistant including **SpinFX and its data**. Keep that backup for rollback.
 2. Open [Settings → System → Updates](https://my.home-assistant.io/redirect/updates/) and select **SpinFX** for the lighting app. Use **Check for updates** if needed. Keep the same installation and branch, including `candidate-1.4.0` if you used it. Adding a second repository creates a separate app with its own data. A local ZIP installation needs a [manual upgrade](https://github.com/Him-696/SpinFX#switching-installations).
 3. Choose **SpinFX Companion** separately for the Marketplace integration and follow any restart prompt. Updating Companion leaves the app version unchanged. If you added Companion by link, keep GitHub connected in Marketplace for update checks.
-4. With Companion 1.5.0, open **Settings → Devices & services → SpinFX Companion → SpinFX**. Check **Running app version** under Diagnostics. Compare it with the version beside the logo inside SpinFX.
+4. With Companion 1.5.0 or later, open **Settings → Devices & services → SpinFX Companion → SpinFX**. Check **Running app version** under Diagnostics. Compare it with the version beside the logo inside SpinFX.
 
 For an optional message under **Notifications**, [import the SpinFX update blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FHim-696%2FSpinFX%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fspinfx_updates.yaml). Create an automation, select the app update entity, Companion update entity or both, then run the actions once to check pending updates. The automation never installs anything.
 
@@ -23,7 +29,7 @@ If you already have the app running, continue with Companion setup.
 
 1. [Add the SpinFX app repository](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FHim-696%2FSpinFX) on Home Assistant OS. Go to **Settings → Apps** and check the version on the SpinFX page. If it offers 1.4.0 or newer, install **SpinFX** and start it. Enable **Start on boot** if you want it available after a restart.
 2. Open SpinFX. In **Outputs**, configure a controller, give it a short descriptive name and check the strip length or matrix dimensions. Select an input under **Audio**.
-3. In **Studio**, choose a look you like and save it as a preset. Finish saving any open edits before changing the same output from Home Assistant.
+3. In **Studio**, choose a look and save it as a preset. With app 1.5.0-beta.2, try **Sound mix → Solo** next to Bass, then add Beat. You can also use **Creator → Sound** to give each layer its own inputs. Finish saving edits before changing the same output from Home Assistant.
 
 <!-- ha-marketplace:exclude-start -->
 
@@ -64,7 +70,7 @@ The examples use an output called **Studio**. Home Assistant chooses entity IDs 
 | **Controller latency** | WLED only. Shows median network round-trip time in milliseconds when measurements are available. Check `measurement_state` for the sampling status. Audio delay and frame timing have separate causes. |
 | **Latency warning** | WLED only. Turns on after the engine confirms sustained delays over two measurement windows. A single slow response cannot trigger it. Missing samples or a stopped output can give **Unknown**. |
 
-**Multiple strips on one controller** share an output. Effect and preset changes target its first strip. Arrange the other strips, set their effects and choose their band overrides in **Studio → Outputs**. For independent Home Assistant switches, use independent controller outputs.
+**Multiple strips on one controller** share an output. Effect and preset changes target its first strip. Use **Outputs → Strip effects** in SpinFX to arrange the strips, set their effects and choose their inputs. A preset recalled from Home Assistant keeps the split layout’s assigned inputs. Gains, palette and brightness are shared across the controller. For independent Home Assistant switches, use independent controller outputs.
 
 A **Sender state** of `Stopped` means the output is disabled. `Waiting for audio`, `Sending colour`, `Sending black`, `Holding colour` and `Released after silence` reflect the audio and silence settings. A brief hold between tracks can be intentional. `Send overdue` or `Send error` calls for a look at **Diagnostics**. `WLED native` means WLED controls the effect itself. Return control to SpinFX before using the switch or selectors.
 
@@ -76,6 +82,10 @@ A **Sender state** of `Stopped` means the output is disabled. `Waiting for audio
 | **Audio received** | The active input is supplying audio. Use this for playback automations. It does not measure loudness. |
 | **Sendspin synchronised** | The current Sendspin or ToothSpin route reports clock synchronisation. Other routes leave this off. |
 | **Enabled outputs** | Number of enabled SpinFX outputs. An output waiting for music can still count. |
+
+## Recall different mixes from a dashboard
+
+With SpinFX app 1.5.0-beta.2, save two versions of a look in Studio. Try **Bass + Beat** for one preset and **Treble + Transient** for the other. Give them different names. In Home Assistant, add the output’s **Preset** selector to a dashboard and choose between them. For split strips, input selections stay with the layout. Edit those selections in SpinFX.
 
 ## Automations
 

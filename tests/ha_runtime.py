@@ -80,7 +80,9 @@ class Controller:
         assert request.match_info["id"] == "main"
         assert len(body) == 1
         self.writes.append(body)
-        if "preset" in body:
+        if body.get("preset") == "Beat + Bass":
+            self.row.update(effect="Twin rails", custom=True)
+        elif "preset" in body:
             self.row.update(effect="Energy", brightness=58)
         self.row.update(body)
         return web.json_response({"ok": True})
@@ -187,7 +189,9 @@ async def exercise(hass, entry, fake):
         assert value("running_app_version") == "unavailable"
         assert recorded_version() == "1.4.0"
         fake.block = False
-        for version in ("1.5.0-beta.1", "1.4.0", "1.5.0-beta.1"):
+        for version in (
+            "1.5.0-beta.1", "1.5.0-beta.2", "1.5.0-beta.1", "1.4.0", "1.5.0-beta.2"
+        ):
             fake.data["version"] = version
             await refresh()
             assert value("running_app_version") == recorded_version() == version
@@ -256,6 +260,16 @@ async def exercise(hass, entry, fake):
         assert value("latency_problem_main") == "unknown"
         assert value("ddp_output_main_fps") == "unknown"
         assert value("current_state_main") == "WLED native"
+        # The app owns the mix. Companion recalls it by name, never by
+        # reconstructing an input mask or changing the output switch.
+        fake.row.update(native=False, presets=["Amber", "Beat + Bass"], preset="Amber")
+        await refresh()
+        await command("preset_main", "select_option", option="Beat + Bass")
+        assert fake.writes[5:] == [{"preset": "Beat + Bass"}]
+        assert value("preset_main") == "Beat + Bass"
+        assert value("current_effect_main") == "Twin rails"
+        assert value("effect_main") == "unknown"
+        assert value("output_main") == "off"
         fake.row.update(
             native=False, preset=None, presets=[], effect="Energy", custom=True
         )
@@ -274,7 +288,7 @@ async def exercise(hass, entry, fake):
         )
         await refresh()
         assert len(er.async_entries_for_config_entry(registry, entry.entry_id)) == 24
-        assert recorded_version() == "1.5.0-beta.1"
+        assert recorded_version() == "1.5.0-beta.2"
         fake.data["outputs"].pop(0)
         await refresh()
         assert value("output_main") == "unavailable"
@@ -293,7 +307,7 @@ async def exercise(hass, entry, fake):
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     if fake:
-        assert value("running_app_version") == recorded_version() == "1.5.0-beta.1"
+        assert value("running_app_version") == recorded_version() == "1.5.0-beta.2"
     assert value("output_main") == "off"
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()

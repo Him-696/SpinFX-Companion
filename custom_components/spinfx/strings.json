@@ -4,12 +4,12 @@
     "step": {
       "user": {
         "title": "Connect to SpinFX",
-        "description": "Start SpinFX 1.4.0 or newer on this Home Assistant host. Keep the default address unless you changed the local port.",
+        "description": "Start the SpinFX app (1.4.0 or newer) on this Home Assistant host. Keep the default address unless you changed the local port.\n\nTo mix all nine sound inputs, update the SpinFX app separately to 1.5.0-beta.2 or newer under Settings → System → Updates.",
         "data": {"url": "Local engine URL"}
       },
       "reconfigure": {
         "title": "Reconnect to SpinFX",
-        "description": "Use the address of the app on this host. The usual address is http://127.0.0.1:8876.",
+        "description": "Use the address of the SpinFX app on this host. The usual address is http://127.0.0.1:8876.\n\nMissing the nine sound inputs? Check Running app version under Diagnostics. Update the SpinFX app separately to 1.5.0-beta.2 or newer.",
         "data": {"url": "Local engine URL"}
       }
     },

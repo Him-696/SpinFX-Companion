@@ -152,11 +152,26 @@ class Transport(unittest.IsolatedAsyncioTestCase):
             await self.client.identify()
 
     async def test_engine_version_survives_upgrade_and_rollback(self):
-        for version in ("1.4.0", "1.5.0-beta.1", "1.4.0"):
+        for version in (
+            "1.4.0", "1.5.0-beta.1", "1.5.0-beta.2", "1.5.0-beta.1", "1.4.0"
+        ):
             self.engine.data["version"] = version
             self.assertEqual(await self.client.identify(), version)
             self.assertEqual((await self.client.snapshot()).version, version)
         self.assertEqual(self.engine.writes, [])
+
+    async def test_beta_two_creator_preset_is_recalled_by_name_only(self):
+        self.engine.data["version"] = "1.5.0-beta.2"
+        self.engine.row["presets"].append("Beat + Bass")
+        row = (await self.client.snapshot()).outputs["main"]
+        await self.client.set_value(row, "preset", "Beat + Bass")
+        updated = (await self.client.snapshot()).outputs["main"]
+        self.assertEqual(self.engine.writes, [{"preset": "Beat + Bass"}])
+        self.assertTrue(updated.custom)
+        self.assertEqual(updated.effect, "Twin rails")
+        self.assertEqual(updated.preset, "Beat + Bass")
+        self.assertEqual(updated.brightness, row.brightness)
+        self.assertFalse(updated.active)
 
     async def test_no_unsupported_writes(self):
         row = (await self.client.snapshot()).outputs["main"]
